@@ -1,99 +1,129 @@
--- SECUENCIAS
+-- =====================================================
+-- POBLAMIENTO DE DATOS - MiniMarket "Doña Marta"
+-- =====================================================
+
+-- =======================
+-- Secuencias para IDs
+-- =======================
+-- AFP: inicia 210, incrementa 6
 CREATE SEQUENCE seq_afp START WITH 210 INCREMENT BY 6;
-CREATE SEQUENCE seq_venta START WITH 5050 INCREMENT BY 3;
+
+-- SALUD: inicia 2050, incrementa 10
 CREATE SEQUENCE seq_salud START WITH 2050 INCREMENT BY 10;
+
+-- EMPLEADO: inicia 750, incrementa 3
 CREATE SEQUENCE seq_empleado START WITH 750 INCREMENT BY 3;
 
--- TABLAS
-CREATE TABLE REGION (
-    id_region NUMBER PRIMARY KEY,
-    nombre VARCHAR2(50) NOT NULL
-);
+-- VENTA: inicia 5050, incrementa 3
+CREATE SEQUENCE seq_venta START WITH 5050 INCREMENT BY 3;
 
-CREATE TABLE MEDIO_PAGO (
-    id_medio_pago NUMBER PRIMARY KEY,
-    nombre VARCHAR2(50) NOT NULL
-);
+-- =======================
+-- AFP
+-- =======================
+INSERT INTO AFP (id_afp, nombre) VALUES (seq_afp.NEXTVAL, 'AFP Habitat');
+INSERT INTO AFP (id_afp, nombre) VALUES (seq_afp.NEXTVAL, 'AFP PlanVital');
+INSERT INTO AFP (id_afp, nombre) VALUES (seq_afp.NEXTVAL, 'AFP Capital');
 
-CREATE TABLE AFP (
-    id_afp NUMBER PRIMARY KEY,
-    nombre VARCHAR2(100) NOT NULL
-);
+-- =======================
+-- SALUD
+-- =======================
+INSERT INTO SALUD (id_salud, nombre) VALUES (seq_salud.NEXTVAL, 'Fonasa');
+INSERT INTO SALUD (id_salud, nombre) VALUES (seq_salud.NEXTVAL, 'Isapre Colmena');
+INSERT INTO SALUD (id_salud, nombre) VALUES (seq_salud.NEXTVAL, 'Isapre Cruz Blanca');
 
-CREATE TABLE SALUD (
-    id_salud NUMBER PRIMARY KEY,
-    nombre VARCHAR2(100) NOT NULL
-);
+-- =======================
+-- REGION
+-- =======================
+INSERT INTO REGION (id_region, nombre) VALUES (1, 'Metropolitana');
+INSERT INTO REGION (id_region, nombre) VALUES (2, 'Valparaiso');
+INSERT INTO REGION (id_region, nombre) VALUES (3, 'Biobío');
 
-CREATE TABLE MARCA (
-    id_marca NUMBER PRIMARY KEY,
-    nombre VARCHAR2(50) NOT NULL,
-    CONSTRAINT un_marca UNIQUE(nombre)
-);
+-- =======================
+-- PROVEEDOR
+-- =======================
+INSERT INTO PROVEEDOR (id_proveedor, nombre, email, id_region)
+VALUES (1, 'Proveedor A', 'contacto@proveedora.cl', 1);
 
-CREATE TABLE CATEGORIA (
-    id_categoria NUMBER PRIMARY KEY,
-    nombre VARCHAR2(50) NOT NULL
-);
+INSERT INTO PROVEEDOR (id_proveedor, nombre, email, id_region)
+VALUES (2, 'Proveedor B', 'ventas@proveedorb.cl', 2);
 
-CREATE TABLE PROVEEDOR (
-    id_proveedor NUMBER PRIMARY KEY,
-    nombre VARCHAR2(100) NOT NULL,
-    email VARCHAR2(100) NOT NULL,
-    id_region NUMBER NOT NULL,
-    CONSTRAINT un_proveedor_email UNIQUE(email),
-    CONSTRAINT fk_proveedor_region FOREIGN KEY(id_region) REFERENCES REGION(id_region)
-);
+INSERT INTO PROVEEDOR (id_proveedor, nombre, email, id_region)
+VALUES (3, 'Proveedor C', 'info@proveedorc.cl', 3);
 
-CREATE TABLE PRODUCTO (
-    id_producto NUMBER PRIMARY KEY,
-    nombre VARCHAR2(100) NOT NULL,
-    id_marca NUMBER NOT NULL,
-    id_categoria NUMBER NOT NULL,
-    stock_minimo NUMBER NOT NULL CHECK (stock_minimo >= 3),
-    origen VARCHAR2(50),
-    formato VARCHAR2(50),
-    CONSTRAINT fk_producto_marca FOREIGN KEY(id_marca) REFERENCES MARCA(id_marca),
-    CONSTRAINT fk_producto_categoria FOREIGN KEY(id_categoria) REFERENCES CATEGORIA(id_categoria)
-);
+-- =======================
+-- MARCA
+-- =======================
+INSERT INTO MARCA (id_marca, nombre) VALUES (1, 'MarcaX');
+INSERT INTO MARCA (id_marca, nombre) VALUES (2, 'MarcaY');
+INSERT INTO MARCA (id_marca, nombre) VALUES (3, 'MarcaZ');
 
-CREATE TABLE EMPLEADO (
-    id_empleado NUMBER PRIMARY KEY,
-    nombre VARCHAR2(50) NOT NULL,
-    apellido_paterno VARCHAR2(50) NOT NULL,
-    apellido_materno VARCHAR2(50) NOT NULL,
-    sueldo_base NUMBER NOT NULL CHECK (sueldo_base >= 400000),
-    bono_jefatura NUMBER,
-    id_afp NUMBER NOT NULL,
-    id_salud NUMBER NOT NULL,
-    activo CHAR(1) DEFAULT 'S' CHECK (activo IN ('S','N')),
-    CONSTRAINT fk_empleado_afp FOREIGN KEY(id_afp) REFERENCES AFP(id_afp),
-    CONSTRAINT fk_empleado_salud FOREIGN KEY(id_salud) REFERENCES SALUD(id_salud)
-);
+-- =======================
+-- CATEGORIA
+-- =======================
+INSERT INTO CATEGORIA (id_categoria, nombre) VALUES (1, 'Bebidas');
+INSERT INTO CATEGORIA (id_categoria, nombre) VALUES (2, 'Snacks');
+INSERT INTO CATEGORIA (id_categoria, nombre) VALUES (3, 'Aseo');
 
-CREATE TABLE VENDEDOR (
-    id_vendedor NUMBER PRIMARY KEY,
-    id_empleado NUMBER NOT NULL,
-    comision NUMBER CHECK (comision BETWEEN 0 AND 0.25),
-    CONSTRAINT fk_vendedor_empleado FOREIGN KEY(id_empleado) REFERENCES EMPLEADO(id_empleado)
-);
+-- =======================
+-- PRODUCTO
+-- =======================
+INSERT INTO PRODUCTO (id_producto, nombre, id_marca, id_categoria, stock_minimo, origen, formato)
+VALUES (1, 'Coca-Cola 500ml', 1, 1, 5, 'Nacional', 'Botella');
 
-CREATE TABLE VENTA (
-    id_venta NUMBER PRIMARY KEY,
-    id_vendedor NUMBER NOT NULL,
-    id_medio_pago NUMBER NOT NULL,
-    fecha_venta DATE DEFAULT SYSDATE,
-    total NUMBER,
-    CONSTRAINT fk_venta_vendedor FOREIGN KEY(id_vendedor) REFERENCES VENDEDOR(id_vendedor),
-    CONSTRAINT fk_venta_mediopago FOREIGN KEY(id_medio_pago) REFERENCES MEDIO_PAGO(id_medio_pago)
-);
+INSERT INTO PRODUCTO (id_producto, nombre, id_marca, id_categoria, stock_minimo, origen, formato)
+VALUES (2, 'Papitas', 2, 2, 5, 'Importado', 'Bolsa');
 
-CREATE TABLE DETALLE_VENTA (
-    id_detalle NUMBER PRIMARY KEY,
-    id_venta NUMBER NOT NULL,
-    id_producto NUMBER NOT NULL,
-    cantidad NUMBER NOT NULL CHECK (cantidad > 0),
-    precio_unitario NUMBER NOT NULL,
-    CONSTRAINT fk_detalle_venta FOREIGN KEY(id_venta) REFERENCES VENTA(id_venta),
-    CONSTRAINT fk_detalle_producto FOREIGN KEY(id_producto) REFERENCES PRODUCTO(id_producto)
-);
+INSERT INTO PRODUCTO (id_producto, nombre, id_marca, id_categoria, stock_minimo, origen, formato)
+VALUES (3, 'Jabon', 3, 3, 10, 'Nacional', 'Barra');
+
+-- =======================
+-- EMPLEADO
+-- =======================
+INSERT INTO EMPLEADO (id_empleado, nombre, apellido_paterno, apellido_materno, sueldo_base, bono_jefatura, id_afp, id_salud, activo)
+VALUES (seq_empleado.NEXTVAL, 'Juan', 'Perez', 'Gomez', 600000, 50000, 210, 2050, 'S');
+
+INSERT INTO EMPLEADO (id_empleado, nombre, apellido_paterno, apellido_materno, sueldo_base, bono_jefatura, id_afp, id_salud, activo)
+VALUES (seq_empleado.NEXTVAL, 'Maria', 'Lopez', 'Diaz', 700000, NULL, 216, 2060, 'S');
+
+INSERT INTO EMPLEADO (id_empleado, nombre, apellido_paterno, apellido_materno, sueldo_base, bono_jefatura, id_afp, id_salud, activo)
+VALUES (seq_empleado.NEXTVAL, 'Pedro', 'Martinez', 'Salas', 500000, 20000, 222, 2070, 'S');
+
+INSERT INTO EMPLEADO (id_empleado, nombre, apellido_paterno, apellido_materno, sueldo_base, bono_jefatura, id_afp, id_salud, activo)
+VALUES (seq_empleado.NEXTVAL, 'Ana', 'Rojas', 'Soto', 450000, NULL, 210, 2050, 'N');
+
+-- =======================
+-- VENDEDOR (con comisión)
+-- =======================
+ALTER TABLE VENDEDOR ADD (comision NUMBER(5,2) DEFAULT 0);
+
+INSERT INTO VENDEDOR (id_vendedor, id_empleado, comision) VALUES (1, 750, 0.10);
+INSERT INTO VENDEDOR (id_vendedor, id_empleado, comision) VALUES (2, 753, 0.15);
+INSERT INTO VENDEDOR (id_vendedor, id_empleado, comision) VALUES (3, 756, 0.05);
+
+-- =======================
+-- MEDIO_PAGO
+-- =======================
+INSERT INTO MEDIO_PAGO (id_medio_pago, nombre) VALUES (1, 'Efectivo');
+INSERT INTO MEDIO_PAGO (id_medio_pago, nombre) VALUES (2, 'Tarjeta');
+INSERT INTO MEDIO_PAGO (id_medio_pago, nombre) VALUES (3, 'Transferencia');
+
+-- =======================
+-- VENTA
+-- =======================
+INSERT INTO VENTA (id_venta, id_vendedor, id_medio_pago, total, fecha_venta)
+VALUES (seq_venta.NEXTVAL, 1, 1, 5000, TO_DATE('2025-10-06','YYYY-MM-DD'));
+
+INSERT INTO VENTA (id_venta, id_vendedor, id_medio_pago, total, fecha_venta)
+VALUES (seq_venta.NEXTVAL, 2, 2, 12000, TO_DATE('2025-10-05','YYYY-MM-DD'));
+
+-- =======================
+-- DETALLE_VENTA
+-- =======================
+INSERT INTO DETALLE_VENTA (id_detalle, id_venta, id_producto, cantidad, precio_unitario)
+VALUES (1, 5050, 1, 2, 2500);
+
+INSERT INTO DETALLE_VENTA (id_detalle, id_venta, id_producto, cantidad, precio_unitario)
+VALUES (2, 5053, 2, 4, 3000);
+
+INSERT INTO DETALLE_VENTA (id_detalle, id_venta, id_producto, cantidad, precio_unitario)
+VALUES (3, 5053, 3, 1, 5000);
